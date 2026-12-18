@@ -1,0 +1,53 @@
+package com.attendease
+
+import android.app.Application
+import com.attendease.data.api.ApiService
+import com.attendease.data.api.RetrofitClient
+import com.attendease.data.repository.AttendanceRepository
+import com.attendease.data.repository.AuthRepository
+import com.attendease.data.repository.DashboardRepository
+import com.attendease.data.repository.SemesterRepository
+import com.attendease.data.repository.SubjectRepository
+import com.attendease.utils.SessionManager
+import com.attendease.utils.ThemeManager
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+
+class AttendEaseApp : Application() {
+
+    lateinit var sessionManager: SessionManager
+        private set
+    lateinit var apiService: ApiService
+        private set
+
+    lateinit var authRepository: AuthRepository
+        private set
+    lateinit var semesterRepository: SemesterRepository
+        private set
+    lateinit var subjectRepository: SubjectRepository
+        private set
+    lateinit var attendanceRepository: AttendanceRepository
+        private set
+    lateinit var dashboardRepository: DashboardRepository
+        private set
+
+    private val _sessionExpiredEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val sessionExpiredEvents: SharedFlow<Unit> = _sessionExpiredEvents.asSharedFlow()
+
+    override fun onCreate() {
+        super.onCreate()
+        ThemeManager.applySavedTheme(this)
+
+        sessionManager = SessionManager(this)
+        apiService = RetrofitClient.createApiService(sessionManager) {
+            _sessionExpiredEvents.tryEmit(Unit)
+        }
+
+        authRepository = AuthRepository(apiService, sessionManager)
+        semesterRepository = SemesterRepository(apiService)
+        subjectRepository = SubjectRepository(apiService)
+        attendanceRepository = AttendanceRepository(apiService)
+        dashboardRepository = DashboardRepository(apiService)
+    }
+}

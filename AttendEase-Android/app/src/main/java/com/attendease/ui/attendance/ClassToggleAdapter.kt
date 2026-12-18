@@ -1,0 +1,92 @@
+package com.attendease.ui.attendance
+
+import android.content.res.ColorStateList
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.attendease.R
+import com.attendease.databinding.ItemClassAttendanceToggleBinding
+
+data class ClassToggleItem(
+    val recordId: String? = null,
+    val classNumber: Int,
+    var status: String = "Present"
+)
+
+class ClassToggleAdapter(
+    private val onStatusChanged: (ClassToggleItem, String) -> Unit
+) : RecyclerView.Adapter<ClassToggleAdapter.ToggleViewHolder>() {
+
+    private val items = mutableListOf<ClassToggleItem>()
+
+    fun submitItems(newItems: List<ClassToggleItem>) {
+        items.clear()
+        items.addAll(newItems)
+        notifyDataSetChanged()
+    }
+
+    fun currentItems(): List<ClassToggleItem> = items.toList()
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ToggleViewHolder {
+        val binding = ItemClassAttendanceToggleBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return ToggleViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: ToggleViewHolder, position: Int) {
+        holder.bind(items[position])
+    }
+
+    override fun getItemCount(): Int = items.size
+
+    inner class ToggleViewHolder(
+        private val binding: ItemClassAttendanceToggleBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(item: ClassToggleItem) {
+            binding.tvClassLabel.text = "Class ${item.classNumber}"
+
+            binding.toggleStatus.clearOnButtonCheckedListeners()
+            val checkedId = if (item.status == "Absent") R.id.btn_absent else R.id.btn_present
+            binding.toggleStatus.check(checkedId)
+            applyButtonColors(item.status)
+
+            binding.toggleStatus.addOnButtonCheckedListener { _, id, isChecked ->
+                if (isChecked) {
+                    val newStatus = if (id == R.id.btn_absent) "Absent" else "Present"
+                    if (item.status != newStatus) {
+                        item.status = newStatus
+                        applyButtonColors(newStatus)
+                        onStatusChanged(item, newStatus)
+                    }
+                }
+            }
+        }
+
+        private fun applyButtonColors(status: String) {
+            val ctx = binding.root.context
+            val surfaceColor = ContextCompat.getColor(ctx, R.color.md_surface)
+            val defaultText = ContextCompat.getColor(ctx, R.color.md_on_surface_variant)
+
+            if (status == "Present") {
+                val presentColor = ContextCompat.getColor(ctx, R.color.status_present)
+                val presentBg = ContextCompat.getColor(ctx, R.color.status_present_bg)
+                binding.btnPresent.backgroundTintList = ColorStateList.valueOf(presentBg)
+                binding.btnPresent.setTextColor(presentColor)
+                binding.btnAbsent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
+                binding.btnAbsent.setTextColor(defaultText)
+            } else {
+                val absentColor = ContextCompat.getColor(ctx, R.color.status_absent)
+                val absentBg = ContextCompat.getColor(ctx, R.color.status_absent_bg)
+                binding.btnAbsent.backgroundTintList = ColorStateList.valueOf(absentBg)
+                binding.btnAbsent.setTextColor(absentColor)
+                binding.btnPresent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
+                binding.btnPresent.setTextColor(defaultText)
+            }
+        }
+    }
+}

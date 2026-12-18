@@ -1,0 +1,20 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+
+# Secrets & Environment
+.env
+*.env.local
+attendease-backend/.env
+
+# Dependencies & Build Outputs
+node_modules/
+AttendEase-Android/.gradle/
+AttendEase-Android/.kotlin/
+AttendEase-Android/local.properties
+AttendEase-Android/app/build/
+AttendEase-Android/build/
+*.jks
+*.keystore

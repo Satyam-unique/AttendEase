@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AttendEase</string>
+    <string name="tagline">Smart College Attendance Tracker</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_attendance">Attendance</string>
+    <string name="nav_subjects">Subjects</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Auth -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="sign_in_subtitle">Sign in with your college email or Student ID</string>
+    <string name="hint_identifier">Email or Student ID</string>
+    <string name="hint_password">Password</string>
+    <string name="btn_login">Log In</string>
+    <string name="no_account_register">Don\'t have an account? Register</string>
+
+    <string name="create_account">Create Account</string>
+    <string name="register_subtitle">Set up your private AttendEase student profile</string>
+    <string name="hint_full_name">Full Name</string>
+    <string name="hint_email">Email Address</string>
+    <string name="hint_student_id">Student ID / Roll Number</string>
+    <string name="hint_college">College Name</string>
+    <string name="hint_course">Course / Branch</string>
+    <string name="hint_confirm_password">Confirm Password</string>
+    <string name="btn_register">Create Account</string>
+    <string name="already_have_account">Already have an account? Log In</string>
+
+    <!-- Dashboard -->
+    <string name="overall_attendance">Overall Attendance</string>
+    <string name="quick_mark_attendance">Mark Attendance</string>
+    <string name="smart_calculator">Smart Calculator</string>
+    <string name="manage_semesters">Semesters</string>
+    <string name="no_classes_yet">No classes yet</string>
+
+    <!-- Attendance -->
+    <string name="save_attendance">Save Attendance</string>
+    <string name="present">Present</string>
+    <string name="absent">Absent</string>
+</resources>
