@@ -1,7 +1,9 @@
 package com.attendease.ui.subjects
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -38,6 +40,23 @@ class SubjectManageAdapter(
             binding.tvManageSubjectName.text = item.subjectName
             binding.tvManageSubjectCode.text = item.subjectCode
             binding.tvManageSubjectType.text = item.subjectType.uppercase(Locale.US)
+
+            val isPractical = item.subjectType == "Practical"
+            val accentColor = ContextCompat.getColor(
+                ctx,
+                if (isPractical) R.color.md_secondary else R.color.md_primary
+            )
+            val pillBg = ContextCompat.getColor(
+                ctx,
+                if (isPractical) R.color.md_secondary_container else R.color.md_primary_container
+            )
+            val pillFg = ContextCompat.getColor(
+                ctx,
+                if (isPractical) R.color.md_on_secondary_container else R.color.md_on_primary_container
+            )
+            binding.viewSubjectTypeBar.backgroundTintList = ColorStateList.valueOf(accentColor)
+            binding.tvManageSubjectType.backgroundTintList = ColorStateList.valueOf(pillBg)
+            binding.tvManageSubjectType.setTextColor(pillFg)
 
             val pct = item.attendancePercentage
             binding.tvManageSubjectStats.text = if (pct == null || item.totalClasses == 0) {
