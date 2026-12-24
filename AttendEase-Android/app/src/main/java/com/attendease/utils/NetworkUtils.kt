@@ -25,7 +25,11 @@ object NetworkUtils {
             } else {
                 val errBody = response.errorBody()?.string()
                 val parsedMessage = parseErrorMessage(errBody)
-                Resource.Error(parsedMessage ?: "Request failed (${response.code()})", response.code())
+                val fallback = when (response.code()) {
+                    502, 503, 504 -> "Server is waking up from sleep. Please wait a few seconds and refresh."
+                    else -> "Request failed (${response.code()})"
+                }
+                Resource.Error(parsedMessage ?: fallback, response.code())
             }
         } catch (_: IOException) {
             Resource.Error("Unable to reach server. Check your internet connection and backend URL.")

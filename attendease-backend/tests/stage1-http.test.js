@@ -17,7 +17,7 @@ describe('Stage 1: HTTP, Validation, Security & Health (No-DB Smoke Tests)', () 
     assert.equal(res.status, 200);
     assert.equal(res.body.success, true);
     assert.equal(res.body.data.status, 'ok');
-    assert.ok(['connected', 'disconnected'].includes(res.body.data.database));
+    assert.ok(['connected', 'connecting', 'disconnected'].includes(res.body.data.database));
   });
 
   it('POST /api/auth/register rejects invalid or incomplete payloads with 400', async () => {

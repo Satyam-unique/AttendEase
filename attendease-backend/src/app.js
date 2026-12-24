@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 
 import env from './config/env.js';
+import { ensureDatabaseConnected } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import semesterRoutes from './routes/semesterRoutes.js';
@@ -65,9 +66,22 @@ app.get('/api/health', (_req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   return sendSuccess(res, 200, 'AttendEase API is running', {
     status: 'ok',
-    database: dbReady ? 'connected' : 'disconnected',
+    database: dbReady ? 'connected' : 'connecting',
     timestamp: new Date().toISOString()
   });
+});
+
+// Ensure MongoDB connection is ready before serving API endpoints (helpful on cold start)
+app.use('/api', async (req, res, next) => {
+  if (mongoose.connection.readyState === 1 || env.nodeEnv === 'test') {
+    return next();
+  }
+  try {
+    await ensureDatabaseConnected(env.mongodbUri);
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 });
 
 app.use('/api', apiLimiter);
