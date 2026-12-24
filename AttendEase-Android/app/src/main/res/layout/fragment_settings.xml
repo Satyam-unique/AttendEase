@@ -197,11 +197,20 @@
 
         <!-- Shortcuts & Logout -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_settings_semesters"
+            android:id="@+id/btn_settings_schedule"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="14dp"
+            android:text="Upload / Manage Weekly Schedule"
+            app:icon="@drawable/ic_calendar" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_settings_semesters"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
             android:text="Manage Semesters"
             app:icon="@drawable/ic_school" />
 

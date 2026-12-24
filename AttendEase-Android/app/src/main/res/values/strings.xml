@@ -5,7 +5,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_attendance">Attendance</string>
+    <string name="nav_attendance">Manage</string>
     <string name="nav_subjects">Subjects</string>
     <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>

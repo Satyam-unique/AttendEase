@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Semester from '../models/Semester.js';
 import Subject from '../models/Subject.js';
 import Attendance from '../models/Attendance.js';
+import ScheduleSlot from '../models/ScheduleSlot.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 
@@ -143,6 +144,7 @@ export async function deleteSemester(req, res, next) {
     const wasActive = semester.isActive;
 
     await Attendance.deleteMany({ userId: req.userId, semesterId: semester._id });
+    await ScheduleSlot.deleteMany({ userId: req.userId, semesterId: semester._id });
     await Subject.deleteMany({ userId: req.userId, semesterId: semester._id });
     await Semester.deleteOne({ _id: semester._id, userId: req.userId });
 

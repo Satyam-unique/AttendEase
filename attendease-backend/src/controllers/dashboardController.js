@@ -3,13 +3,19 @@ import Semester from '../models/Semester.js';
 import Subject from '../models/Subject.js';
 import Attendance from '../models/Attendance.js';
 import { calculateAttendanceMetrics } from '../services/attendanceCalculationService.js';
+import {
+  getDayInfoFromIsoDate,
+  getScheduleForDate,
+  getTodayIsoLocal
+} from '../services/scheduleService.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 
 export async function getDashboard(req, res, next) {
   try {
-    const { semesterId } = req.query;
+    const { semesterId, date } = req.query;
     const targetPercentage = req.user.attendanceTarget ?? 75;
+    const scheduleDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : getTodayIsoLocal();
 
     let targetSemester = null;
     if (semesterId) {
@@ -23,12 +29,19 @@ export async function getDashboard(req, res, next) {
 
     if (!targetSemester) {
       const emptyOverall = calculateAttendanceMetrics(0, 0, targetPercentage);
+      const dayInfo = getDayInfoFromIsoDate(scheduleDate);
       return sendSuccess(res, 200, 'Dashboard loaded (no active semester)', {
         user: req.user.toJSON(),
         activeSemester: null,
         overall: emptyOverall,
         subjects: [],
-        warnings: []
+        warnings: [],
+        todaySchedule: {
+          date: scheduleDate,
+          dayOfWeek: dayInfo.dayOfWeek,
+          dayName: dayInfo.dayName,
+          slots: []
+        }
       });
     }
 
@@ -49,7 +62,10 @@ export async function getDashboard(req, res, next) {
       {
         $group: {
           _id: '$subjectId',
-          totalClasses: { $sum: 1 },
+          // Cancelled classes must not be counted in conducted totalClasses
+          totalClasses: {
+            $sum: { $cond: [{ $in: ['$status', ['Present', 'Absent']] }, 1, 0] }
+          },
           presentClasses: {
             $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] }
           }
@@ -93,13 +109,19 @@ export async function getDashboard(req, res, next) {
 
     // Overall attendance is weighted using actual class counts (never averaged across subjects)
     const overall = calculateAttendanceMetrics(sumPresent, sumTotal, targetPercentage);
+    const todaySchedule = await getScheduleForDate(
+      req.userId,
+      targetSemester._id,
+      scheduleDate
+    );
 
     return sendSuccess(res, 200, 'Dashboard fetched successfully', {
       user: req.user.toJSON(),
       activeSemester: targetSemester,
       overall,
       subjects: subjectCards,
-      warnings
+      warnings,
+      todaySchedule
     });
   } catch (error) {
     return next(error);
@@ -123,8 +145,11 @@ export async function getSubjectDashboard(req, res, next) {
       .sort({ date: -1, classNumber: 1 })
       .lean();
 
-    const totalClasses = records.length;
-    const presentClasses = records.filter((r) => r.status === 'Present').length;
+    const conductedRecords = records.filter(
+      (r) => r.status === 'Present' || r.status === 'Absent'
+    );
+    const totalClasses = conductedRecords.length;
+    const presentClasses = conductedRecords.filter((r) => r.status === 'Present').length;
     const metrics = calculateAttendanceMetrics(presentClasses, totalClasses, targetPercentage);
 
     return sendSuccess(res, 200, 'Subject dashboard fetched successfully', {

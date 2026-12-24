@@ -12,6 +12,7 @@ data class AttendanceRecordDto(
     val userId: String,
     val semesterId: String,
     val subjectId: String,
+    val scheduleSlotId: String? = null,
     val subject: SubjectSummaryDto? = null,
     val date: String,
     val classNumber: Int,
@@ -36,9 +37,11 @@ data class ClassEntryRequest(
 )
 
 data class MarkAttendanceRequest(
-    val subjectId: String,
+    val subjectId: String? = null,
+    val scheduleSlotId: String? = null,
     val date: String,
-    val classes: List<ClassEntryRequest>
+    val status: String? = null,
+    val classes: List<ClassEntryRequest>? = null
 )
 
 data class UpdateAttendanceRequest(

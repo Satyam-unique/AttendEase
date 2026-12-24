@@ -57,6 +57,10 @@ class SettingsFragment : Fragment() {
             currentUser?.let { showEditProfileDialog(it) }
         }
 
+        binding.btnSettingsSchedule.setOnClickListener {
+            findNavController().navigate(R.id.action_settings_to_schedule)
+        }
+
         binding.btnSettingsSemesters.setOnClickListener {
             findNavController().navigate(R.id.action_settings_to_semesters)
         }

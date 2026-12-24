@@ -45,15 +45,13 @@ class AttendanceHistoryAdapter(
             binding.tvHistoryMeta.text =
                 "${DateUtils.formatDisplayDate(item.date)}  •  Class ${item.classNumber}"
 
-            val isPresent = item.status == "Present"
-            val statusColor = ContextCompat.getColor(
-                ctx,
-                if (isPresent) R.color.status_present else R.color.status_absent
-            )
-            val statusBg = ContextCompat.getColor(
-                ctx,
-                if (isPresent) R.color.status_present_bg else R.color.status_absent_bg
-            )
+            val (colorRes, bgRes) = when (item.status) {
+                "Present" -> R.color.status_present to R.color.status_present_bg
+                "Absent" -> R.color.status_absent to R.color.status_absent_bg
+                else -> R.color.status_warning to R.color.status_warning_bg
+            }
+            val statusColor = ContextCompat.getColor(ctx, colorRes)
+            val statusBg = ContextCompat.getColor(ctx, bgRes)
 
             binding.viewStatusIndicator.setBackgroundColor(statusColor)
             binding.tvHistoryStatusBadge.text = item.status

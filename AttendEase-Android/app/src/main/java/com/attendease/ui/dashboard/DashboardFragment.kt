@@ -15,6 +15,7 @@ import com.attendease.R
 import com.attendease.data.models.DashboardData
 import com.attendease.data.repository.Resource
 import com.attendease.databinding.FragmentDashboardBinding
+import com.attendease.utils.DateUtils
 import com.attendease.viewmodel.DashboardViewModel
 import com.attendease.viewmodel.ViewModelFactory
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -31,7 +32,8 @@ class DashboardFragment : Fragment() {
         ViewModelFactory(requireActivity().application as AttendEaseApp)
     }
 
-    private lateinit var adapter: SubjectCardAdapter
+    private lateinit var subjectAdapter: SubjectCardAdapter
+    private lateinit var todayScheduleAdapter: TodayScheduleAdapter
     private var hasActiveSemester = false
 
     override fun onCreateView(
@@ -46,22 +48,35 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = SubjectCardAdapter { subjectCard ->
+        todayScheduleAdapter = TodayScheduleAdapter { slot, status ->
+            viewModel.markScheduledClass(slot._id, DateUtils.todayIso(), status)
+        }
+        binding.rvTodayClasses.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvTodayClasses.adapter = todayScheduleAdapter
+
+        subjectAdapter = SubjectCardAdapter { subjectCard ->
             findNavController().navigate(
                 R.id.action_dashboard_to_calculator,
                 bundleOf("subjectId" to subjectCard._id)
             )
         }
-
         binding.rvSubjectCards.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvSubjectCards.adapter = adapter
+        binding.rvSubjectCards.adapter = subjectAdapter
 
         binding.swipeRefreshDashboard.setOnRefreshListener {
-            viewModel.loadDashboard()
+            viewModel.loadDashboard(date = DateUtils.todayIso())
         }
 
         binding.chipActiveSemester.setOnClickListener {
             findNavController().navigate(R.id.action_dashboard_to_semesters)
+        }
+
+        binding.btnOpenSchedule.setOnClickListener {
+            findNavController().navigate(R.id.action_dashboard_to_schedule)
+        }
+
+        binding.btnUploadScheduleCta.setOnClickListener {
+            findNavController().navigate(R.id.action_dashboard_to_schedule)
         }
 
         binding.btnQuickMark.setOnClickListener {
@@ -104,11 +119,25 @@ class DashboardFragment : Fragment() {
                 }
             }
         }
+
+        viewModel.markSlotState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is Resource.Success -> {
+                    viewModel.clearMarkSlotState()
+                    Snackbar.make(binding.root, state.data, Snackbar.LENGTH_SHORT).show()
+                }
+                is Resource.Error -> {
+                    viewModel.clearMarkSlotState()
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
+                }
+                else -> Unit
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.loadDashboard()
+        viewModel.loadDashboard(date = DateUtils.todayIso())
     }
 
     private fun renderDashboard(data: DashboardData) {
@@ -124,6 +153,26 @@ class DashboardFragment : Fragment() {
             "Sem ${sem.semesterNumber} • ${sem.academicYear}"
         } else {
             "No Active Sem"
+        }
+
+        // Render Today's Classes automatically matched by date & day of week
+        val schedule = data.todaySchedule
+        if (schedule != null) {
+            binding.tvTodayDateLabel.text =
+                "${schedule.dayName}, ${DateUtils.formatDisplayDate(schedule.date)}"
+            if (schedule.slots.isEmpty()) {
+                binding.cardEmptyTodaySchedule.visibility = View.VISIBLE
+                binding.tvEmptyTodayMessage.text =
+                    "No classes scheduled for ${schedule.dayName}. Upload or edit your timetable to see classes here."
+                todayScheduleAdapter.submitList(emptyList())
+            } else {
+                binding.cardEmptyTodaySchedule.visibility = View.GONE
+                todayScheduleAdapter.submitList(schedule.slots)
+            }
+        } else {
+            binding.tvTodayDateLabel.text = DateUtils.formatDisplayDate(DateUtils.todayIso())
+            binding.cardEmptyTodaySchedule.visibility = View.VISIBLE
+            todayScheduleAdapter.submitList(emptyList())
         }
 
         val overall = data.overall
@@ -169,17 +218,17 @@ class DashboardFragment : Fragment() {
             binding.cardEmptyDashboard.visibility = View.VISIBLE
             if (!hasActiveSemester) {
                 binding.tvEmptyDashboardMessage.text =
-                    "No active semester yet. Create a semester first to add subjects and mark attendance."
+                    "No active semester yet. Create a semester first or upload your schedule."
                 binding.btnEmptyAction.text = "Set Up Semester"
             } else {
                 binding.tvEmptyDashboardMessage.text =
-                    "No subjects added for Semester ${sem?.semesterNumber}. Add your subjects to start tracking!"
+                    "No subjects added for Semester ${sem?.semesterNumber}. Add subjects or upload your schedule!"
                 binding.btnEmptyAction.text = "Add Subjects"
             }
-            adapter.submitList(emptyList())
+            subjectAdapter.submitList(emptyList())
         } else {
             binding.cardEmptyDashboard.visibility = View.GONE
-            adapter.submitList(data.subjects)
+            subjectAdapter.submitList(data.subjects)
         }
     }
 

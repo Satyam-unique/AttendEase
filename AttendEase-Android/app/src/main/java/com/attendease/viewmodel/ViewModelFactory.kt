@@ -12,7 +12,13 @@ class ViewModelFactory(private val app: AttendEaseApp) : ViewModelProvider.Facto
             modelClass.isAssignableFrom(AuthViewModel::class.java) ->
                 AuthViewModel(app.authRepository) as T
             modelClass.isAssignableFrom(DashboardViewModel::class.java) ->
-                DashboardViewModel(app.dashboardRepository, app.authRepository) as T
+                DashboardViewModel(
+                    app.dashboardRepository,
+                    app.authRepository,
+                    app.attendanceRepository
+                ) as T
+            modelClass.isAssignableFrom(ScheduleViewModel::class.java) ->
+                ScheduleViewModel(app.scheduleRepository, app.subjectRepository) as T
             modelClass.isAssignableFrom(MarkAttendanceViewModel::class.java) ->
                 MarkAttendanceViewModel(app.subjectRepository, app.attendanceRepository) as T
             modelClass.isAssignableFrom(SubjectsViewModel::class.java) ->

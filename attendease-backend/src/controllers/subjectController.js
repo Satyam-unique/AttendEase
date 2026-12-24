@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Subject from '../models/Subject.js';
 import Semester from '../models/Semester.js';
 import Attendance from '../models/Attendance.js';
+import ScheduleSlot from '../models/ScheduleSlot.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 
@@ -55,7 +56,9 @@ export async function getSubjects(req, res, next) {
       {
         $group: {
           _id: '$subjectId',
-          totalClasses: { $sum: 1 },
+          totalClasses: {
+            $sum: { $cond: [{ $in: ['$status', ['Present', 'Absent']] }, 1, 0] }
+          },
           presentClasses: {
             $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] }
           },
@@ -160,6 +163,7 @@ export async function deleteSubject(req, res, next) {
     }
 
     await Attendance.deleteMany({ userId: req.userId, subjectId: subject._id });
+    await ScheduleSlot.deleteMany({ userId: req.userId, subjectId: subject._id });
     await Subject.deleteOne({ _id: subject._id, userId: req.userId });
 
     return sendSuccess(res, 200, 'Subject and its attendance records deleted successfully', {

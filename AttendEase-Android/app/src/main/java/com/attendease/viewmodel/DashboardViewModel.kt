@@ -6,24 +6,52 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.attendease.data.models.DashboardData
 import com.attendease.data.models.UserDto
+import com.attendease.data.repository.AttendanceRepository
 import com.attendease.data.repository.AuthRepository
 import com.attendease.data.repository.DashboardRepository
 import com.attendease.data.repository.Resource
+import com.attendease.utils.DateUtils
 import kotlinx.coroutines.launch
 
 class DashboardViewModel(
     private val dashboardRepository: DashboardRepository,
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val attendanceRepository: AttendanceRepository
 ) : ViewModel() {
 
     private val _dashboardState = MutableLiveData<Resource<DashboardData>>()
     val dashboardState: LiveData<Resource<DashboardData>> = _dashboardState
 
-    fun loadDashboard(semesterId: String? = null) {
+    private val _markSlotState = MutableLiveData<Resource<String>?>()
+    val markSlotState: LiveData<Resource<String>?> = _markSlotState
+
+    fun loadDashboard(semesterId: String? = null, date: String = DateUtils.todayIso()) {
         _dashboardState.value = Resource.Loading
         viewModelScope.launch {
-            _dashboardState.value = dashboardRepository.getDashboard(semesterId)
+            _dashboardState.value = dashboardRepository.getDashboard(semesterId, date)
         }
+    }
+
+    fun markScheduledClass(scheduleSlotId: String, date: String, status: String) {
+        _markSlotState.value = Resource.Loading
+        viewModelScope.launch {
+            when (val res = attendanceRepository.markScheduledSlot(scheduleSlotId, date, status)) {
+                is Resource.Success -> {
+                    val label = if (status == "Cancelled") "Cancelled" else status
+                    _markSlotState.value = Resource.Success("Marked $label. Edit anytime in Manage Attendance.")
+                    loadDashboard(date = date)
+                }
+                is Resource.Error -> {
+                    _markSlotState.value = Resource.Error(res.message, res.code)
+                    loadDashboard(date = date)
+                }
+                is Resource.Loading -> Unit
+            }
+        }
+    }
+
+    fun clearMarkSlotState() {
+        _markSlotState.value = null
     }
 
     fun getCachedUser(): UserDto? = authRepository.getCachedUser()

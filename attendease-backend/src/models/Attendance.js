@@ -19,6 +19,11 @@ const attendanceSchema = new mongoose.Schema(
       required: true,
       index: true
     },
+    scheduleSlotId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ScheduleSlot',
+      default: null
+    },
     date: {
       type: String,
       required: [true, 'Date is required'],
@@ -36,8 +41,8 @@ const attendanceSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: {
-        values: ['Present', 'Absent'],
-        message: 'Status must be Present or Absent'
+        values: ['Present', 'Absent', 'Cancelled'],
+        message: 'Status must be Present, Absent, or Cancelled'
       },
       required: [true, 'Attendance status is required']
     }
@@ -57,6 +62,14 @@ const attendanceSchema = new mongoose.Schema(
 attendanceSchema.index(
   { userId: 1, subjectId: 1, date: 1, classNumber: 1 },
   { unique: true }
+);
+// Prevent duplicate attendance for the same scheduled timetable slot on the same date
+attendanceSchema.index(
+  { userId: 1, scheduleSlotId: 1, date: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { scheduleSlotId: { $type: 'objectId' } }
+  }
 );
 attendanceSchema.index({ userId: 1, semesterId: 1, date: -1 });
 

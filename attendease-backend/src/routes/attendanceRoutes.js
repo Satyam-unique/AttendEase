@@ -20,8 +20,8 @@ router.get(
     query('subjectId').optional().isMongoId().withMessage('Invalid subjectId'),
     query('status')
       .optional()
-      .isIn(['Present', 'Absent'])
-      .withMessage('Status must be Present or Absent')
+      .isIn(['Present', 'Absent', 'Cancelled', 'Cancel'])
+      .withMessage('Status must be Present, Absent, or Cancelled')
   ],
   validateRequest,
   getAttendance
@@ -31,10 +31,13 @@ router.post(
   '/',
   [
     body('subjectId')
-      .notEmpty()
-      .withMessage('Subject ID is required')
+      .optional()
       .isMongoId()
       .withMessage('Invalid subject ID'),
+    body('scheduleSlotId')
+      .optional()
+      .isMongoId()
+      .withMessage('Invalid scheduleSlotId'),
     body('date')
       .trim()
       .notEmpty()
@@ -51,8 +54,8 @@ router.post(
       .withMessage('Class number must be an integer >= 1'),
     body('status')
       .optional()
-      .isIn(['Present', 'Absent'])
-      .withMessage('Status must be Present or Absent')
+      .isIn(['Present', 'Absent', 'Cancelled', 'Cancel'])
+      .withMessage('Status must be Present, Absent, or Cancelled')
   ],
   validateRequest,
   markAttendance
@@ -64,8 +67,8 @@ router.put(
     param('id').isMongoId().withMessage('Invalid attendance record ID'),
     body('status')
       .optional()
-      .isIn(['Present', 'Absent'])
-      .withMessage('Status must be Present or Absent'),
+      .isIn(['Present', 'Absent', 'Cancelled', 'Cancel'])
+      .withMessage('Status must be Present, Absent, or Cancelled'),
     body('date')
       .optional()
       .trim()

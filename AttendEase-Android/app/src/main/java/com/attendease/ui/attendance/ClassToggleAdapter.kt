@@ -51,13 +51,21 @@ class ClassToggleAdapter(
             binding.tvClassLabel.text = "Class ${item.classNumber}"
 
             binding.toggleStatus.clearOnButtonCheckedListeners()
-            val checkedId = if (item.status == "Absent") R.id.btn_absent else R.id.btn_present
+            val checkedId = when (item.status) {
+                "Absent" -> R.id.btn_absent
+                "Cancelled" -> R.id.btn_cancel
+                else -> R.id.btn_present
+            }
             binding.toggleStatus.check(checkedId)
             applyButtonColors(item.status)
 
             binding.toggleStatus.addOnButtonCheckedListener { _, id, isChecked ->
                 if (isChecked) {
-                    val newStatus = if (id == R.id.btn_absent) "Absent" else "Present"
+                    val newStatus = when (id) {
+                        R.id.btn_absent -> "Absent"
+                        R.id.btn_cancel -> "Cancelled"
+                        else -> "Present"
+                    }
                     if (item.status != newStatus) {
                         item.status = newStatus
                         applyButtonColors(newStatus)
@@ -72,20 +80,29 @@ class ClassToggleAdapter(
             val surfaceColor = ContextCompat.getColor(ctx, R.color.md_surface)
             val defaultText = ContextCompat.getColor(ctx, R.color.md_on_surface_variant)
 
-            if (status == "Present") {
-                val presentColor = ContextCompat.getColor(ctx, R.color.status_present)
-                val presentBg = ContextCompat.getColor(ctx, R.color.status_present_bg)
-                binding.btnPresent.backgroundTintList = ColorStateList.valueOf(presentBg)
-                binding.btnPresent.setTextColor(presentColor)
-                binding.btnAbsent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
-                binding.btnAbsent.setTextColor(defaultText)
-            } else {
-                val absentColor = ContextCompat.getColor(ctx, R.color.status_absent)
-                val absentBg = ContextCompat.getColor(ctx, R.color.status_absent_bg)
-                binding.btnAbsent.backgroundTintList = ColorStateList.valueOf(absentBg)
-                binding.btnAbsent.setTextColor(absentColor)
-                binding.btnPresent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
-                binding.btnPresent.setTextColor(defaultText)
+            binding.btnPresent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
+            binding.btnPresent.setTextColor(defaultText)
+            binding.btnAbsent.backgroundTintList = ColorStateList.valueOf(surfaceColor)
+            binding.btnAbsent.setTextColor(defaultText)
+            binding.btnCancel.backgroundTintList = ColorStateList.valueOf(surfaceColor)
+            binding.btnCancel.setTextColor(defaultText)
+
+            when (status) {
+                "Present" -> {
+                    binding.btnPresent.backgroundTintList =
+                        ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_present_bg))
+                    binding.btnPresent.setTextColor(ContextCompat.getColor(ctx, R.color.status_present))
+                }
+                "Absent" -> {
+                    binding.btnAbsent.backgroundTintList =
+                        ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_absent_bg))
+                    binding.btnAbsent.setTextColor(ContextCompat.getColor(ctx, R.color.status_absent))
+                }
+                "Cancelled" -> {
+                    binding.btnCancel.backgroundTintList =
+                        ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_warning_bg))
+                    binding.btnCancel.setTextColor(ContextCompat.getColor(ctx, R.color.status_warning))
+                }
             }
         }
     }

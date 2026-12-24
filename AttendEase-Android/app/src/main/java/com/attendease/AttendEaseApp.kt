@@ -6,6 +6,7 @@ import com.attendease.data.api.RetrofitClient
 import com.attendease.data.repository.AttendanceRepository
 import com.attendease.data.repository.AuthRepository
 import com.attendease.data.repository.DashboardRepository
+import com.attendease.data.repository.ScheduleRepository
 import com.attendease.data.repository.SemesterRepository
 import com.attendease.data.repository.SubjectRepository
 import com.attendease.utils.SessionManager
@@ -31,6 +32,8 @@ class AttendEaseApp : Application() {
         private set
     lateinit var dashboardRepository: DashboardRepository
         private set
+    lateinit var scheduleRepository: ScheduleRepository
+        private set
 
     private val _sessionExpiredEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val sessionExpiredEvents: SharedFlow<Unit> = _sessionExpiredEvents.asSharedFlow()
@@ -49,5 +52,6 @@ class AttendEaseApp : Application() {
         subjectRepository = SubjectRepository(apiService)
         attendanceRepository = AttendanceRepository(apiService)
         dashboardRepository = DashboardRepository(apiService)
+        scheduleRepository = ScheduleRepository(apiService)
     }
 }

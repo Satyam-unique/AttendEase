@@ -159,8 +159,12 @@ class HistoryFragment : Fragment() {
     }
 
     private fun showEditAttendanceDialog(record: AttendanceRecordDto) {
-        val options = arrayOf("Present", "Absent")
-        var selectedIndex = if (record.status == "Absent") 1 else 0
+        val options = arrayOf("Present", "Absent", "Cancelled")
+        var selectedIndex = when (record.status) {
+            "Absent" -> 1
+            "Cancelled" -> 2
+            else -> 0
+        }
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle("Edit Class ${record.classNumber} (${DateUtils.formatDisplayDate(record.date)})")

@@ -11,6 +11,7 @@ import semesterRoutes from './routes/semesterRoutes.js';
 import subjectRoutes from './routes/subjectRoutes.js';
 import attendanceRoutes from './routes/attendanceRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import scheduleRoutes from './routes/scheduleRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorMiddleware.js';
 import { sendSuccess } from './utils/apiResponse.js';
 
@@ -80,6 +81,7 @@ app.use('/api/semesters', semesterRoutes);
 app.use('/api/subjects', subjectRoutes);
 app.use('/api/attendance', attendanceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/schedule', scheduleRoutes);
 
 // 404 & global error handler
 app.use(notFoundHandler);

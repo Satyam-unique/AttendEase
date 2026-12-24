@@ -7,9 +7,9 @@ import com.attendease.utils.NetworkUtils
 
 class DashboardRepository(private val apiService: ApiService) {
 
-    suspend fun getDashboard(semesterId: String? = null): Resource<DashboardData> {
+    suspend fun getDashboard(semesterId: String? = null, date: String? = null): Resource<DashboardData> {
         return NetworkUtils.safeApiCall(
-            apiCall = { apiService.getDashboard(semesterId) },
+            apiCall = { apiService.getDashboard(semesterId, date) },
             transform = { it.data ?: throw IllegalStateException("Missing dashboard payload") }
         )
     }

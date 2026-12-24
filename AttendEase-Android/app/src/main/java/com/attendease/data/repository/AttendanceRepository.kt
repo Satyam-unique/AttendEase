@@ -30,10 +30,32 @@ class AttendanceRepository(private val apiService: ApiService) {
         return NetworkUtils.safeApiCall(
             apiCall = {
                 apiService.markAttendance(
-                    MarkAttendanceRequest(subjectId, date, classes)
+                    MarkAttendanceRequest(subjectId = subjectId, date = date, classes = classes)
                 )
             },
             transform = { it.data?.records ?: emptyList() }
+        )
+    }
+
+    suspend fun markScheduledSlot(
+        scheduleSlotId: String,
+        date: String,
+        status: String
+    ): Resource<AttendanceRecordDto> {
+        return NetworkUtils.safeApiCall(
+            apiCall = {
+                apiService.markAttendance(
+                    MarkAttendanceRequest(
+                        scheduleSlotId = scheduleSlotId,
+                        date = date,
+                        status = status
+                    )
+                )
+            },
+            transform = {
+                it.data?.records?.firstOrNull()
+                    ?: throw IllegalStateException("Missing marked attendance record")
+            }
         )
     }
 

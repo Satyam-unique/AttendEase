@@ -1,4 +1,5 @@
 import Attendance from '../models/Attendance.js';
+import ScheduleSlot from '../models/ScheduleSlot.js';
 import Semester from '../models/Semester.js';
 import Subject from '../models/Subject.js';
 import { sendSuccess } from '../utils/apiResponse.js';
@@ -13,6 +14,11 @@ function isValidCalendarDate(dateStr) {
     dt.getUTCMonth() === month - 1 &&
     dt.getUTCDate() === day
   );
+}
+
+function normalizeStatus(raw) {
+  if (raw === 'Cancel') return 'Cancelled';
+  return raw;
 }
 
 export async function getAttendance(req, res, next) {
@@ -55,7 +61,7 @@ export async function getAttendance(req, res, next) {
     }
 
     if (status) {
-      filter.status = status;
+      filter.status = normalizeStatus(status);
     }
 
     const records = await Attendance.find(filter)
@@ -68,6 +74,7 @@ export async function getAttendance(req, res, next) {
       userId: rec.userId,
       semesterId: rec.semesterId,
       subjectId: rec.subjectId?._id || rec.subjectId,
+      scheduleSlotId: rec.scheduleSlotId || null,
       subject: rec.subjectId && typeof rec.subjectId === 'object' ? rec.subjectId : null,
       date: rec.date,
       classNumber: rec.classNumber,
@@ -86,10 +93,67 @@ export async function getAttendance(req, res, next) {
 
 export async function markAttendance(req, res, next) {
   try {
-    const { subjectId, date, classNumber, status, classes } = req.body;
+    const { subjectId, scheduleSlotId, date, classNumber, status, classes } = req.body;
 
     if (!isValidCalendarDate(date)) {
       return next(new AppError('Invalid calendar date. Use YYYY-MM-DD.', 400));
+    }
+
+    // Mode 1: Marking directly from a scheduled weekly timetable slot (Home page)
+    if (scheduleSlotId) {
+      const normalizedStatus = normalizeStatus(status);
+      if (!['Present', 'Absent', 'Cancelled'].includes(normalizedStatus)) {
+        return next(new AppError('Status must be Present, Absent, or Cancelled.', 400));
+      }
+
+      const slot = await ScheduleSlot.findOne({ _id: scheduleSlotId, userId: req.userId });
+      if (!slot) {
+        return next(new AppError('Schedule slot not found.', 404));
+      }
+
+      const alreadyMarkedSlot = await Attendance.findOne({
+        userId: req.userId,
+        scheduleSlotId: slot._id,
+        date
+      }).lean();
+
+      if (alreadyMarkedSlot) {
+        return next(
+          new AppError(
+            'Attendance for this scheduled class is already marked. Edit it in Manage Attendance.',
+            409
+          )
+        );
+      }
+
+      const latestForSubjectDate = await Attendance.findOne({
+        userId: req.userId,
+        subjectId: slot.subjectId,
+        date
+      })
+        .sort({ classNumber: -1 })
+        .lean();
+
+      const nextClassNum = latestForSubjectDate ? latestForSubjectDate.classNumber + 1 : 1;
+
+      const created = await Attendance.create({
+        userId: req.userId,
+        semesterId: slot.semesterId,
+        subjectId: slot.subjectId,
+        scheduleSlotId: slot._id,
+        date,
+        classNumber: nextClassNum,
+        status: normalizedStatus
+      });
+
+      return sendSuccess(res, 201, 'Attendance marked successfully', {
+        records: [created.toJSON()]
+      });
+    }
+
+    // Mode 2: Manual marking by subjectId + class list or single classNumber
+    if (!subjectId) {
+      return next(new AppError('Subject ID or scheduleSlotId is required.', 400));
     }
 
     const subject = await Subject.findOne({ _id: subjectId, userId: req.userId });
@@ -101,24 +165,23 @@ export async function markAttendance(req, res, next) {
     if (Array.isArray(classes) && classes.length > 0) {
       entriesToCreate = classes.map((item) => ({
         classNumber: Number(item.classNumber),
-        status: item.status
+        status: normalizeStatus(item.status)
       }));
     } else if (classNumber !== undefined && status !== undefined) {
-      entriesToCreate = [{ classNumber: Number(classNumber), status }];
+      entriesToCreate = [{ classNumber: Number(classNumber), status: normalizeStatus(status) }];
     } else {
       return next(
         new AppError('Provide either classes array or classNumber and status.', 400)
       );
     }
 
-    // Check for duplicate classNumbers within the submitted batch
     const seenClassNumbers = new Set();
     for (const entry of entriesToCreate) {
       if (!Number.isInteger(entry.classNumber) || entry.classNumber < 1) {
         return next(new AppError('Each classNumber must be an integer >= 1.', 400));
       }
-      if (!['Present', 'Absent'].includes(entry.status)) {
-        return next(new AppError('Each status must be Present or Absent.', 400));
+      if (!['Present', 'Absent', 'Cancelled'].includes(entry.status)) {
+        return next(new AppError('Each status must be Present, Absent, or Cancelled.', 400));
       }
       if (seenClassNumbers.has(entry.classNumber)) {
         return next(
@@ -128,7 +191,6 @@ export async function markAttendance(req, res, next) {
       seenClassNumbers.add(entry.classNumber);
     }
 
-    // Pre-check existing entries so batch inserts fail atomically on duplicate
     const requestedClassNums = Array.from(seenClassNumbers);
     const existing = await Attendance.find({
       userId: req.userId,
@@ -186,7 +248,7 @@ export async function updateAttendance(req, res, next) {
       record.classNumber = Number(classNumber);
     }
     if (status !== undefined) {
-      record.status = status;
+      record.status = normalizeStatus(status);
     }
 
     await record.save();

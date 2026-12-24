@@ -24,6 +24,8 @@ export function errorHandler(err, _req, res, _next) {
       message = 'An account with this email already exists.';
     } else if (keyPattern.studentId) {
       message = 'An account with this student ID already exists.';
+    } else if (keyPattern.scheduleSlotId) {
+      message = 'Attendance for this scheduled class on this date is already marked.';
     } else if (keyPattern.classNumber) {
       message = 'Attendance for this subject, date, and class number already exists.';
     } else if (keyPattern.semesterNumber) {

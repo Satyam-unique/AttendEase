@@ -48,7 +48,8 @@ data class DashboardData(
     val activeSemester: SemesterDto?,
     val overall: OverallStatsDto,
     val subjects: List<SubjectDashboardCardDto>,
-    val warnings: List<WarningDto>
+    val warnings: List<WarningDto>,
+    val todaySchedule: TodayScheduleDto? = null
 )
 
 data class SubjectDetailData(

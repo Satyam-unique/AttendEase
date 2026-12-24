@@ -1,0 +1,22 @@
+day,startTime,endTime,subjectCode,subjectName,sessionType,room,faculty
+Monday,09:30,11:10,BEC-261,Microprocessor and Applications,Practical,Lab,NM / NKG
+Monday,11:10,12:00,BEC-262,Analog Integrated Circuits,Lecture,L-220,VK
+Monday,12:00,12:50,BEC-259,Electromagnetic Field Theory,Lecture,L-220,GDB
+Monday,14:20,15:10,EEC-201,Semiconductor Devices and Applications,Lecture,L-220,JS
+Tuesday,11:10,12:00,BEC-262,Analog Integrated Circuits,Lecture,L-220,VK
+Tuesday,12:00,12:50,BEC-259,Electromagnetic Field Theory,Lecture,L-220,GDB
+Tuesday,14:20,15:10,EEC-201,Semiconductor Devices and Applications,Lecture,L-220,JS
+Tuesday,15:10,16:00,EEC-201,Semiconductor Devices and Applications,Tutorial,L-220,JS
+Wednesday,09:30,11:10,BEC-262,Analog Integrated Circuits,Practical,Lab,VK
+Wednesday,11:10,12:00,BEC-262,Analog Integrated Circuits,Lecture,L-220,VK
+Wednesday,12:00,12:50,BEC-259,Electromagnetic Field Theory,Lecture,L-220,GDB
+Wednesday,14:20,15:10,EEC-201,Semiconductor Devices and Applications,Lecture,L-220,JS
+Thursday,09:30,10:20,BEC-261,Microprocessor and Applications,Lecture,L-220,NM
+Thursday,12:00,12:50,BEC-260,Signal & Systems,Lecture,L-220,VSC
+Thursday,14:20,15:10,BEC-259,Electromagnetic Field Theory,Tutorial,ECE-112,GDB
+Thursday,15:10,16:00,BEC-260,Signal & Systems,Tutorial,ECE-112,VSC
+Friday,09:30,10:20,BEC-261,Microprocessor and Applications,Lecture,L-220,NM
+Friday,12:00,12:50,BEC-260,Signal & Systems,Lecture,L-220,VSC
+Friday,15:10,16:00,BEC-260,Signal & Systems,Tutorial,ECE-112,VSC
+Saturday,09:30,10:20,BEC-261,Microprocessor and Applications,Lecture,L-220,NM
+Saturday,12:00,12:50,BEC-260,Signal & Systems,Lecture,L-220,VSC
