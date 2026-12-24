@@ -1,5 +1,6 @@
 package com.attendease.ui.dashboard
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,6 +38,23 @@ class TodayScheduleAdapter(
             binding.tvTodayTime.text = "${item.startTime} - ${item.endTime}"
             binding.tvTodaySessionType.text = item.sessionType
 
+            val accentColorRes = when (item.sessionType) {
+                "Practical" -> R.color.md_secondary
+                "Tutorial" -> R.color.status_warning
+                else -> R.color.md_primary
+            }
+            binding.viewSessionAccent.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(ctx, accentColorRes))
+
+            val (pillTextRes, pillBgRes) = when (item.sessionType) {
+                "Practical" -> R.color.md_on_secondary_container to R.color.md_secondary_container
+                "Tutorial" -> R.color.status_warning to R.color.status_warning_bg
+                else -> R.color.md_on_primary_container to R.color.md_primary_container
+            }
+            binding.tvTodaySessionType.setTextColor(ContextCompat.getColor(ctx, pillTextRes))
+            binding.tvTodaySessionType.backgroundTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(ctx, pillBgRes))
+
             val subjectName = item.subject?.subjectName ?: "Subject"
             val subjectCode = item.subject?.subjectCode ?: ""
             binding.tvTodaySubject.text = if (subjectCode.isNotEmpty()) {
@@ -46,14 +64,13 @@ class TodayScheduleAdapter(
             }
 
             val metaParts = listOfNotNull(
-                item.room.takeIf { it.isNotBlank() }?.let { "Room: $it" },
+                item.room.takeIf { it.isNotBlank() }?.let { "Room $it" },
                 item.faculty.takeIf { it.isNotBlank() }
             )
             binding.tvTodayMeta.text = metaParts.joinToString("  •  ")
             binding.tvTodayMeta.visibility = if (metaParts.isEmpty()) View.GONE else View.VISIBLE
 
             if (item.isMarked) {
-                // Strictly lock editing from Home page once attendance has been marked
                 binding.layoutMarkActions.visibility = View.GONE
                 binding.layoutLockedStatus.visibility = View.VISIBLE
 
@@ -65,10 +82,14 @@ class TodayScheduleAdapter(
                     else -> R.color.status_warning to R.color.status_warning_bg
                 }
                 binding.tvLockedBadge.setTextColor(ContextCompat.getColor(ctx, textColor))
-                binding.tvLockedBadge.setBackgroundColor(ContextCompat.getColor(ctx, bgColor))
+                binding.tvLockedBadge.backgroundTintList =
+                    ColorStateList.valueOf(ContextCompat.getColor(ctx, bgColor))
             } else {
                 binding.layoutMarkActions.visibility = View.VISIBLE
                 binding.layoutLockedStatus.visibility = View.GONE
+                binding.btnMarkPresent.isEnabled = true
+                binding.btnMarkAbsent.isEnabled = true
+                binding.btnMarkCancel.isEnabled = true
 
                 binding.btnMarkPresent.setOnClickListener {
                     disableButtonsTemporarily()

@@ -60,11 +60,7 @@ const authLimiter = rateLimit({
   }
 });
 
-app.use('/api', apiLimiter);
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-
-// Health-check endpoint
+// Health-check endpoint (exempt from rate limiting so uptime monitors never throttle)
 app.get('/api/health', (_req, res) => {
   const dbReady = mongoose.connection.readyState === 1;
   return sendSuccess(res, 200, 'AttendEase API is running', {
@@ -73,6 +69,10 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+app.use('/api', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
 
 // Routes
 app.use('/api/auth', authRoutes);

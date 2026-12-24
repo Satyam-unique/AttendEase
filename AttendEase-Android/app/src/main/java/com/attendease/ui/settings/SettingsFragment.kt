@@ -141,6 +141,13 @@ class SettingsFragment : Fragment() {
     }
 
     private fun renderProfile(user: UserDto) {
+        val initials = user.name.trim()
+            .split(Regex("\\s+"))
+            .filter { it.isNotEmpty() }
+            .take(2)
+            .joinToString("") { it.first().uppercaseChar().toString() }
+            .ifEmpty { "ST" }
+        binding.tvProfileInitials.text = initials
         binding.tvProfileName.text = user.name
         binding.tvProfileIdEmail.text = "${user.studentId}  •  ${user.email}"
         binding.tvProfileCollegeCourse.text = "${user.course}  •  ${user.college}"

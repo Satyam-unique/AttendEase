@@ -1,5 +1,6 @@
 package com.attendease.ui.dashboard
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -161,15 +162,20 @@ class DashboardFragment : Fragment() {
             binding.tvTodayDateLabel.text =
                 "${schedule.dayName}, ${DateUtils.formatDisplayDate(schedule.date)}"
             if (schedule.slots.isEmpty()) {
+                binding.tvTodayProgressBadge.visibility = View.GONE
                 binding.cardEmptyTodaySchedule.visibility = View.VISIBLE
                 binding.tvEmptyTodayMessage.text =
                     "No classes scheduled for ${schedule.dayName}. Upload or edit your timetable to see classes here."
                 todayScheduleAdapter.submitList(emptyList())
             } else {
+                val markedCount = schedule.slots.count { it.isMarked }
+                binding.tvTodayProgressBadge.visibility = View.VISIBLE
+                binding.tvTodayProgressBadge.text = "$markedCount / ${schedule.slots.size} marked"
                 binding.cardEmptyTodaySchedule.visibility = View.GONE
                 todayScheduleAdapter.submitList(schedule.slots)
             }
         } else {
+            binding.tvTodayProgressBadge.visibility = View.GONE
             binding.tvTodayDateLabel.text = DateUtils.formatDisplayDate(DateUtils.todayIso())
             binding.cardEmptyTodaySchedule.visibility = View.VISIBLE
             todayScheduleAdapter.submitList(emptyList())
@@ -185,19 +191,17 @@ class DashboardFragment : Fragment() {
             binding.tvOverallPercentage.text = getString(R.string.no_classes_yet)
             binding.tvOverallPercentage.textSize = 24f
             binding.progressOverall.progress = 0
-            binding.progressOverall.setIndicatorColor(
-                ContextCompat.getColor(ctx, R.color.md_outline)
-            )
+            binding.progressOverall.setIndicatorColor(Color.parseColor("#CBD5E1"))
         } else {
             binding.tvOverallPercentage.textSize = 36f
             binding.tvOverallPercentage.text = String.format(Locale.US, "%.1f%%", overallPct)
             binding.progressOverall.progress = overallPct.roundToInt().coerceIn(0, 100)
-            val color = when (overall.status) {
-                "SATISFACTORY" -> ContextCompat.getColor(ctx, R.color.status_present)
-                "WARNING" -> ContextCompat.getColor(ctx, R.color.status_warning)
-                else -> ContextCompat.getColor(ctx, R.color.status_absent)
+            val heroIndicatorColor = when (overall.status) {
+                "SATISFACTORY" -> Color.parseColor("#86EFAC")
+                "WARNING" -> Color.parseColor("#FDE68A")
+                else -> Color.parseColor("#FCA5A5")
             }
-            binding.progressOverall.setIndicatorColor(color)
+            binding.progressOverall.setIndicatorColor(heroIndicatorColor)
         }
 
         if (data.warnings.isNotEmpty()) {

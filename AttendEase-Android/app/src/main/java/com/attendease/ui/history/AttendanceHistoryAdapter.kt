@@ -1,5 +1,6 @@
 package com.attendease.ui.history
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -53,10 +54,10 @@ class AttendanceHistoryAdapter(
             val statusColor = ContextCompat.getColor(ctx, colorRes)
             val statusBg = ContextCompat.getColor(ctx, bgRes)
 
-            binding.viewStatusIndicator.setBackgroundColor(statusColor)
+            binding.viewStatusIndicator.backgroundTintList = ColorStateList.valueOf(statusColor)
             binding.tvHistoryStatusBadge.text = item.status
             binding.tvHistoryStatusBadge.setTextColor(statusColor)
-            binding.tvHistoryStatusBadge.setBackgroundColor(statusBg)
+            binding.tvHistoryStatusBadge.backgroundTintList = ColorStateList.valueOf(statusBg)
 
             binding.btnEditHistory.setOnClickListener { onEditClick(item) }
             binding.btnDeleteHistory.setOnClickListener { onDeleteClick(item) }

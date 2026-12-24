@@ -10,12 +10,12 @@
     <color name="md_secondary_container">#134E4A</color>
     <color name="md_on_secondary_container">#CCFBF1</color>
 
-    <color name="md_background">#0F172A</color>
-    <color name="md_surface">#1E293B</color>
-    <color name="md_surface_variant">#334155</color>
+    <color name="md_background">#0B1120</color>
+    <color name="md_surface">#162032</color>
+    <color name="md_surface_variant">#233044</color>
     <color name="md_on_surface">#F8FAFC</color>
     <color name="md_on_surface_variant">#94A3B8</color>
-    <color name="md_outline">#475569</color>
+    <color name="md_outline">#293548</color>
 
     <color name="status_present">#4ADE80</color>
     <color name="status_present_bg">#14532D</color>

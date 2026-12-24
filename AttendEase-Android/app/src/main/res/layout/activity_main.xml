@@ -19,6 +19,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/md_surface"
+        android:elevation="12dp"
+        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
         app:itemIconTint="@color/bottom_nav_color"
         app:itemTextColor="@color/bottom_nav_color"
         app:labelVisibilityMode="labeled"

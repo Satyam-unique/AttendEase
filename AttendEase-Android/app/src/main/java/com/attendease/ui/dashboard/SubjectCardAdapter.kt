@@ -1,5 +1,6 @@
 package com.attendease.ui.dashboard
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -44,6 +45,8 @@ class SubjectCardAdapter(
                 binding.tvSubjectPercentage.setTextColor(
                     ContextCompat.getColor(ctx, R.color.md_on_surface_variant)
                 )
+                binding.tvSubjectPercentage.backgroundTintList =
+                    ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.md_surface_variant))
                 binding.progressSubject.progress = 0
                 binding.progressSubject.setIndicatorColor(
                     ContextCompat.getColor(ctx, R.color.md_outline)
@@ -57,17 +60,21 @@ class SubjectCardAdapter(
                 binding.tvSubjectPercentage.text = String.format(Locale.US, "%.1f%%", pct)
                 binding.progressSubject.progress = pct.roundToInt().coerceIn(0, 100)
 
-                val indicatorColor = when (item.status) {
-                    "SATISFACTORY" -> ContextCompat.getColor(ctx, R.color.status_present)
-                    "WARNING" -> ContextCompat.getColor(ctx, R.color.status_warning)
-                    else -> ContextCompat.getColor(ctx, R.color.status_absent)
+                val (fgRes, bgRes) = when (item.status) {
+                    "SATISFACTORY" -> R.color.status_present to R.color.status_present_bg
+                    "WARNING" -> R.color.status_warning to R.color.status_warning_bg
+                    else -> R.color.status_absent to R.color.status_absent_bg
                 }
 
+                val indicatorColor = ContextCompat.getColor(ctx, fgRes)
+                val pillBgColor = ContextCompat.getColor(ctx, bgRes)
+
                 binding.tvSubjectPercentage.setTextColor(indicatorColor)
+                binding.tvSubjectPercentage.backgroundTintList = ColorStateList.valueOf(pillBgColor)
                 binding.progressSubject.setIndicatorColor(indicatorColor)
 
                 binding.tvSubjectCounts.text =
-                    "Present: ${item.presentClasses}  •  Absent: ${item.absentClasses}  •  Total: ${item.totalClasses}"
+                    "P: ${item.presentClasses}  •  A: ${item.absentClasses}  •  Total: ${item.totalClasses}"
 
                 val calc = item.calculator
                 binding.tvSubjectAdvice.setTextColor(indicatorColor)
