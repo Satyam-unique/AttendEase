@@ -26,6 +26,7 @@ object NetworkUtils {
                 val errBody = response.errorBody()?.string()
                 val parsedMessage = parseErrorMessage(errBody)
                 val fallback = when (response.code()) {
+                    429 -> "Too many requests right now. Please wait a moment and try again."
                     502, 503, 504 -> "Server is waking up from sleep. Please wait a few seconds and refresh."
                     else -> "Request failed (${response.code()})"
                 }

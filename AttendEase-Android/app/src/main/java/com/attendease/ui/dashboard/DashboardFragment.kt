@@ -65,7 +65,7 @@ class DashboardFragment : Fragment() {
         binding.rvSubjectCards.adapter = subjectAdapter
 
         binding.swipeRefreshDashboard.setOnRefreshListener {
-            viewModel.loadDashboard(date = DateUtils.todayIso())
+            viewModel.loadDashboard(date = DateUtils.todayIso(), force = true)
         }
 
         binding.chipActiveSemester.setOnClickListener {

@@ -39,7 +39,7 @@ app.use(express.urlencoded({ extended: false }));
 // Rate limiting (skipped during automated tests)
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 600,
   standardHeaders: true,
   legacyHeaders: false,
   skip: () => env.nodeEnv === 'test',

@@ -41,7 +41,12 @@ class DashboardViewModel(
         }
     }
 
-    fun loadDashboard(semesterId: String? = null, date: String = DateUtils.todayIso()) {
+    fun loadDashboard(
+        semesterId: String? = null,
+        date: String = DateUtils.todayIso(),
+        force: Boolean = false
+    ) {
+        if (!force && _dashboardState.value is Resource.Loading) return
         _dashboardState.value = Resource.Loading
         viewModelScope.launch {
             _dashboardState.value = dashboardRepository.getDashboard(semesterId, date)
@@ -55,11 +60,11 @@ class DashboardViewModel(
                 is Resource.Success -> {
                     val label = if (status == "Cancelled") "Cancelled" else status
                     _markSlotState.value = Resource.Success("Marked $label. Edit anytime in Manage Attendance.")
-                    loadDashboard(date = date)
+                    loadDashboard(date = date, force = true)
                 }
                 is Resource.Error -> {
                     _markSlotState.value = Resource.Error(res.message, res.code)
-                    loadDashboard(date = date)
+                    loadDashboard(date = date, force = true)
                 }
                 is Resource.Loading -> Unit
             }
