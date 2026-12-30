@@ -11,6 +11,7 @@ data class ScheduleSlotDto(
     val startTime: String,
     val endTime: String,
     val sessionType: String = "Lecture",
+    val classCount: Int = 1,
     val room: String = "",
     val faculty: String = "",
     val isMarked: Boolean = false,
@@ -47,6 +48,7 @@ data class CreateScheduleSlotRequest(
     val startTime: String,
     val endTime: String,
     val sessionType: String = "Lecture",
+    val classCount: Int = 1,
     val room: String = "",
     val faculty: String = ""
 )
@@ -68,6 +70,7 @@ data class ImportScheduleSlotRequest(
     val subjectCode: String,
     val subjectName: String,
     val sessionType: String = "Lecture",
+    val classCount: Int = 1,
     val room: String = "",
     val faculty: String = ""
 )

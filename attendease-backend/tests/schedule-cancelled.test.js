@@ -144,12 +144,18 @@ describe('Weekly Schedule Upload, Today Schedule & Cancelled Attendance Rules', 
       .set('Authorization', `Bearer ${token}`);
     const [slot1, slot2, slot3] = wedDash1.body.data.todaySchedule.slots;
 
-    // Mark slot1 Present, slot2 Cancelled, slot3 Absent
+    // slot1 is 09:30-11:10 (100 mins -> classCount = 2), slot2 & slot3 are 50 mins (classCount = 1)
+    assert.equal(slot1.classCount, 2);
+    assert.equal(slot2.classCount, 1);
+    assert.equal(slot3.classCount, 1);
+
+    // Mark slot1 (Practical, 2 classes) Present, slot2 Cancelled, slot3 (1 class) Absent
     const mark1 = await request(app)
       .post('/api/attendance')
       .set('Authorization', `Bearer ${token}`)
       .send({ scheduleSlotId: slot1._id, date: '2026-12-23', status: 'Present' });
     assert.equal(mark1.status, 201);
+    assert.equal(mark1.body.data.records[0].classCount, 2);
 
     const mark2 = await request(app)
       .post('/api/attendance')
@@ -171,15 +177,15 @@ describe('Weekly Schedule Upload, Today Schedule & Cancelled Attendance Rules', 
       .send({ scheduleSlotId: slot1._id, date: '2026-12-23', status: 'Absent' });
     assert.equal(dupSlot.status, 409);
 
-    // Check dashboard stats: Cancelled must NOT count toward totalClasses!
-    // Present = 1 (slot1), Absent = 1 (slot3), Cancelled = 1 (slot2, ignored) -> 1/2 = 50%
+    // Check dashboard stats: Cancelled must NOT count toward totalClasses; 100-min Practical counts as 2!
+    // Present = 2 (slot1), Absent = 1 (slot3), Cancelled = 0 -> 2/3 = 66.67%
     const wedDash2 = await request(app)
       .get('/api/dashboard?date=2026-12-23')
       .set('Authorization', `Bearer ${token}`);
-    assert.equal(wedDash2.body.data.overall.presentClasses, 1);
+    assert.equal(wedDash2.body.data.overall.presentClasses, 2);
     assert.equal(wedDash2.body.data.overall.absentClasses, 1);
-    assert.equal(wedDash2.body.data.overall.totalClasses, 2);
-    assert.equal(wedDash2.body.data.overall.attendancePercentage, 50);
+    assert.equal(wedDash2.body.data.overall.totalClasses, 3);
+    assert.equal(wedDash2.body.data.overall.attendancePercentage, 66.67);
 
     // All 3 slots show as marked on todaySchedule
     assert.equal(wedDash2.body.data.todaySchedule.slots[0].isMarked, true);
@@ -198,9 +204,9 @@ describe('Weekly Schedule Upload, Today Schedule & Cancelled Attendance Rules', 
     const wedDash3 = await request(app)
       .get('/api/dashboard?date=2026-12-23')
       .set('Authorization', `Bearer ${token}`);
-    // Now 2 Present, 1 Absent, 3 Total = 66.67%
-    assert.equal(wedDash3.body.data.overall.presentClasses, 2);
-    assert.equal(wedDash3.body.data.overall.totalClasses, 3);
-    assert.equal(wedDash3.body.data.overall.attendancePercentage, 66.67);
+    // Now 3 Present (2 + 1), 1 Absent, 4 Total = 75%
+    assert.equal(wedDash3.body.data.overall.presentClasses, 3);
+    assert.equal(wedDash3.body.data.overall.totalClasses, 4);
+    assert.equal(wedDash3.body.data.overall.attendancePercentage, 75);
   });
 });

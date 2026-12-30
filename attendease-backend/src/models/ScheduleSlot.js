@@ -55,6 +55,12 @@ const scheduleSlotSchema = new mongoose.Schema(
       enum: ['Lecture', 'Practical', 'Tutorial'],
       default: 'Lecture'
     },
+    classCount: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 10
+    },
     room: {
       type: String,
       trim: true,

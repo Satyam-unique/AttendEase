@@ -32,7 +32,8 @@ class ScheduleSlotAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ScheduleSlotDto) {
-            binding.tvSlotTime.text = "${item.startTime} - ${item.endTime}  •  ${item.sessionType}"
+            val countTag = if (item.classCount > 1) " (${item.classCount} Classes)" else ""
+            binding.tvSlotTime.text = "${item.startTime} - ${item.endTime}  •  ${item.sessionType}$countTag"
             val subjectName = item.subject?.subjectName ?: "Subject"
             val subjectCode = item.subject?.subjectCode ?: ""
             binding.tvSlotSubject.text = if (subjectCode.isNotEmpty()) {

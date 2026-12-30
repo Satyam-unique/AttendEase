@@ -62,12 +62,24 @@ export async function getDashboard(req, res, next) {
       {
         $group: {
           _id: '$subjectId',
-          // Cancelled classes must not be counted in conducted totalClasses
+          // Cancelled classes must not be counted in conducted totalClasses; duration-weighted via classCount
           totalClasses: {
-            $sum: { $cond: [{ $in: ['$status', ['Present', 'Absent']] }, 1, 0] }
+            $sum: {
+              $cond: [
+                { $in: ['$status', ['Present', 'Absent']] },
+                { $ifNull: ['$classCount', 1] },
+                0
+              ]
+            }
           },
           presentClasses: {
-            $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] }
+            $sum: {
+              $cond: [
+                { $eq: ['$status', 'Present'] },
+                { $ifNull: ['$classCount', 1] },
+                0
+              ]
+            }
           }
         }
       }
@@ -148,8 +160,10 @@ export async function getSubjectDashboard(req, res, next) {
     const conductedRecords = records.filter(
       (r) => r.status === 'Present' || r.status === 'Absent'
     );
-    const totalClasses = conductedRecords.length;
-    const presentClasses = conductedRecords.filter((r) => r.status === 'Present').length;
+    const totalClasses = conductedRecords.reduce((sum, r) => sum + (r.classCount || 1), 0);
+    const presentClasses = conductedRecords
+      .filter((r) => r.status === 'Present')
+      .reduce((sum, r) => sum + (r.classCount || 1), 0);
     const metrics = calculateAttendanceMetrics(presentClasses, totalClasses, targetPercentage);
 
     return sendSuccess(res, 200, 'Subject dashboard fetched successfully', {

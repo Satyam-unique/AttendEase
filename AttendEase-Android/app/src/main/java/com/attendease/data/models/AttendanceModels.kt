@@ -16,6 +16,7 @@ data class AttendanceRecordDto(
     val subject: SubjectSummaryDto? = null,
     val date: String,
     val classNumber: Int,
+    val classCount: Int = 1,
     val status: String
 )
 

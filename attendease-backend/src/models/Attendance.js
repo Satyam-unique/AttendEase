@@ -38,6 +38,12 @@ const attendanceSchema = new mongoose.Schema(
         message: 'Class number must be an integer'
       }
     },
+    classCount: {
+      type: Number,
+      default: 1,
+      min: [1, 'Class count must be at least 1'],
+      max: [10, 'Class count cannot exceed 10']
+    },
     status: {
       type: String,
       enum: {

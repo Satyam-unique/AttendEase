@@ -11,6 +11,7 @@ import com.attendease.databinding.ItemClassAttendanceToggleBinding
 data class ClassToggleItem(
     val recordId: String? = null,
     val classNumber: Int,
+    val classCount: Int = 1,
     var status: String = "Present"
 )
 
@@ -48,7 +49,8 @@ class ClassToggleAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ClassToggleItem) {
-            binding.tvClassLabel.text = "Class ${item.classNumber}"
+            val countTag = if (item.classCount > 1) " (${item.classCount} classes)" else ""
+            binding.tvClassLabel.text = "Class ${item.classNumber}$countTag"
 
             binding.toggleStatus.clearOnButtonCheckedListeners()
             val checkedId = when (item.status) {

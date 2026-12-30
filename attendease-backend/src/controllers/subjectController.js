@@ -57,13 +57,31 @@ export async function getSubjects(req, res, next) {
         $group: {
           _id: '$subjectId',
           totalClasses: {
-            $sum: { $cond: [{ $in: ['$status', ['Present', 'Absent']] }, 1, 0] }
+            $sum: {
+              $cond: [
+                { $in: ['$status', ['Present', 'Absent']] },
+                { $ifNull: ['$classCount', 1] },
+                0
+              ]
+            }
           },
           presentClasses: {
-            $sum: { $cond: [{ $eq: ['$status', 'Present'] }, 1, 0] }
+            $sum: {
+              $cond: [
+                { $eq: ['$status', 'Present'] },
+                { $ifNull: ['$classCount', 1] },
+                0
+              ]
+            }
           },
           absentClasses: {
-            $sum: { $cond: [{ $eq: ['$status', 'Absent'] }, 1, 0] }
+            $sum: {
+              $cond: [
+                { $eq: ['$status', 'Absent'] },
+                { $ifNull: ['$classCount', 1] },
+                0
+              ]
+            }
           }
         }
       }

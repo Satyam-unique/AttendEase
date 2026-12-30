@@ -43,8 +43,9 @@ class AttendanceHistoryAdapter(
             } else {
                 subjectName
             }
+            val countTag = if (item.classCount > 1) " (${item.classCount} classes)" else ""
             binding.tvHistoryMeta.text =
-                "${DateUtils.formatDisplayDate(item.date)}  •  Class ${item.classNumber}"
+                "${DateUtils.formatDisplayDate(item.date)}  •  Class ${item.classNumber}$countTag"
 
             val (colorRes, bgRes) = when (item.status) {
                 "Present" -> R.color.status_present to R.color.status_present_bg

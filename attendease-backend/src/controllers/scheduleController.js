@@ -1,7 +1,11 @@
 import ScheduleSlot, { DAY_NAMES } from '../models/ScheduleSlot.js';
 import Semester from '../models/Semester.js';
 import Subject from '../models/Subject.js';
-import { getScheduleForDate, getTodayIsoLocal } from '../services/scheduleService.js';
+import {
+  computeClassCountFromTimes,
+  getScheduleForDate,
+  getTodayIsoLocal
+} from '../services/scheduleService.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 
@@ -102,6 +106,7 @@ export async function getSchedule(req, res, next) {
 
     const formatted = slots.map((slot) => ({
       ...slot,
+      classCount: Math.max(slot.classCount || 1, computeClassCountFromTimes(slot.startTime, slot.endTime)),
       subject: slot.subjectId && typeof slot.subjectId === 'object' ? slot.subjectId : null,
       subjectId: slot.subjectId?._id || slot.subjectId
     }));
@@ -180,6 +185,7 @@ export async function createScheduleSlot(req, res, next) {
       startTime,
       endTime,
       sessionType: sessionType || (subject.subjectType === 'Practical' ? 'Practical' : 'Lecture'),
+      classCount: computeClassCountFromTimes(startTime, endTime),
       room: (room || '').trim(),
       faculty: (faculty || '').trim()
     });
@@ -294,6 +300,7 @@ export async function importSchedule(req, res, next) {
         startTime: row.startTime,
         endTime: row.endTime,
         sessionType: row.sessionType,
+        classCount: computeClassCountFromTimes(row.startTime, row.endTime),
         room: row.room,
         faculty: row.faculty
       });
@@ -346,6 +353,7 @@ export async function updateScheduleSlot(req, res, next) {
     }
     slot.startTime = nextStart;
     slot.endTime = nextEnd;
+    slot.classCount = computeClassCountFromTimes(nextStart, nextEnd);
 
     if (sessionType !== undefined) slot.sessionType = sessionType;
     if (room !== undefined) slot.room = room.trim();

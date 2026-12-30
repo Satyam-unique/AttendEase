@@ -1,6 +1,19 @@
 import ScheduleSlot, { DAY_NAMES } from '../models/ScheduleSlot.js';
 import Attendance from '../models/Attendance.js';
 
+/**
+ * Derives how many class periods a slot represents from its duration.
+ * Standard college period is ~50 minutes (so 90-120 min practical labs = 2 classes).
+ */
+export function computeClassCountFromTimes(startTime, endTime) {
+  const [sh, sm] = String(startTime || '').split(':').map(Number);
+  const [eh, em] = String(endTime || '').split(':').map(Number);
+  if ([sh, sm, eh, em].some(Number.isNaN)) return 1;
+  const durationMinutes = eh * 60 + em - (sh * 60 + sm);
+  if (durationMinutes <= 0) return 1;
+  return Math.max(1, Math.min(10, Math.round(durationMinutes / 50)));
+}
+
 export function getDayInfoFromIsoDate(dateStr) {
   const [year, month, day] = dateStr.split('-').map(Number);
   const utcDate = new Date(Date.UTC(year, month - 1, day));
@@ -57,6 +70,7 @@ export async function getScheduleForDate(userId, semesterId, dateStr) {
     const subjectObj =
       slot.subjectId && typeof slot.subjectId === 'object' ? slot.subjectId : null;
     const record = recordBySlot.get(slot._id.toString()) || null;
+    const derivedCount = computeClassCountFromTimes(slot.startTime, slot.endTime);
 
     return {
       _id: slot._id,
@@ -69,6 +83,7 @@ export async function getScheduleForDate(userId, semesterId, dateStr) {
       startTime: slot.startTime,
       endTime: slot.endTime,
       sessionType: slot.sessionType,
+      classCount: Math.max(slot.classCount || 1, derivedCount),
       room: slot.room,
       faculty: slot.faculty,
       isMarked: record !== null,

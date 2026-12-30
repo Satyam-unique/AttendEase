@@ -2,6 +2,7 @@ import Attendance from '../models/Attendance.js';
 import ScheduleSlot from '../models/ScheduleSlot.js';
 import Semester from '../models/Semester.js';
 import Subject from '../models/Subject.js';
+import { computeClassCountFromTimes } from '../services/scheduleService.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/appError.js';
 
@@ -78,6 +79,7 @@ export async function getAttendance(req, res, next) {
       subject: rec.subjectId && typeof rec.subjectId === 'object' ? rec.subjectId : null,
       date: rec.date,
       classNumber: rec.classNumber,
+      classCount: rec.classCount || 1,
       status: rec.status,
       createdAt: rec.createdAt,
       updatedAt: rec.updatedAt
@@ -135,6 +137,10 @@ export async function markAttendance(req, res, next) {
         .lean();
 
       const nextClassNum = latestForSubjectDate ? latestForSubjectDate.classNumber + 1 : 1;
+      const slotClassCount = Math.max(
+        slot.classCount || 1,
+        computeClassCountFromTimes(slot.startTime, slot.endTime)
+      );
 
       const created = await Attendance.create({
         userId: req.userId,
@@ -143,6 +149,7 @@ export async function markAttendance(req, res, next) {
         scheduleSlotId: slot._id,
         date,
         classNumber: nextClassNum,
+        classCount: slotClassCount,
         status: normalizedStatus
       });
 

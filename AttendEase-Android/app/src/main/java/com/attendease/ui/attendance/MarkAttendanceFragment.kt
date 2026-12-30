@@ -132,6 +132,7 @@ class MarkAttendanceFragment : Fragment() {
                             ClassToggleItem(
                                 recordId = it._id,
                                 classNumber = it.classNumber,
+                                classCount = it.classCount,
                                 status = it.status
                             )
                         }

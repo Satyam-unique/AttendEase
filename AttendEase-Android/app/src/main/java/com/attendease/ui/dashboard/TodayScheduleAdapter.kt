@@ -35,7 +35,8 @@ class TodayScheduleAdapter(
 
         fun bind(item: ScheduleSlotDto) {
             val ctx = binding.root.context
-            binding.tvTodayTime.text = "${item.startTime} - ${item.endTime}"
+            val countLabel = if (item.classCount > 1) "  •  ${item.classCount} Classes" else ""
+            binding.tvTodayTime.text = "${item.startTime} - ${item.endTime}$countLabel"
             binding.tvTodaySessionType.text = item.sessionType
 
             val accentColorRes = when (item.sessionType) {
@@ -75,7 +76,8 @@ class TodayScheduleAdapter(
                 binding.layoutLockedStatus.visibility = View.VISIBLE
 
                 val status = item.markedStatus ?: "Present"
-                binding.tvLockedBadge.text = "Marked: $status"
+                val countSuffix = if (item.classCount > 1) " (${item.classCount} classes)" else ""
+                binding.tvLockedBadge.text = "Marked: $status$countSuffix"
                 val (textColor, bgColor) = when (status) {
                     "Present" -> R.color.status_present to R.color.status_present_bg
                     "Absent" -> R.color.status_absent to R.color.status_absent_bg
