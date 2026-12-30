@@ -101,7 +101,8 @@ interface ApiService {
         @Query("subjectId") subjectId: String? = null,
         @Query("date") date: String? = null,
         @Query("month") month: String? = null,
-        @Query("status") status: String? = null
+        @Query("status") status: String? = null,
+        @Query("all") all: String? = null
     ): Response<ApiResponse<AttendanceListData>>
 
     @POST("api/attendance")

@@ -31,6 +31,8 @@ class ViewModelFactory(private val app: AttendEaseApp) : ViewModelProvider.Facto
                 CalculatorViewModel(app.dashboardRepository, app.authRepository) as T
             modelClass.isAssignableFrom(SettingsViewModel::class.java) ->
                 SettingsViewModel(app.authRepository) as T
+            modelClass.isAssignableFrom(ExportViewModel::class.java) ->
+                ExportViewModel(app.dashboardRepository, app.attendanceRepository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

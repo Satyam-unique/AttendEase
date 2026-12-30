@@ -14,10 +14,11 @@ class AttendanceRepository(private val apiService: ApiService) {
         subjectId: String? = null,
         date: String? = null,
         month: String? = null,
-        status: String? = null
+        status: String? = null,
+        all: String? = null
     ): Resource<List<AttendanceRecordDto>> {
         return NetworkUtils.safeApiCall(
-            apiCall = { apiService.getAttendance(semesterId, subjectId, date, month, status) },
+            apiCall = { apiService.getAttendance(semesterId, subjectId, date, month, status, all) },
             transform = { it.data?.records ?: emptyList() }
         )
     }

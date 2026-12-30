@@ -13,7 +13,9 @@ import com.attendease.data.models.UserDto
 import com.attendease.data.repository.Resource
 import com.attendease.databinding.DialogEditProfileBinding
 import com.attendease.databinding.FragmentSettingsBinding
+import com.attendease.utils.ExportUiHelper
 import com.attendease.utils.ThemeManager
+import com.attendease.viewmodel.ExportViewModel
 import com.attendease.viewmodel.SettingsViewModel
 import com.attendease.viewmodel.ViewModelFactory
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -27,6 +29,10 @@ class SettingsFragment : Fragment() {
     private val viewModel: SettingsViewModel by viewModels {
         ViewModelFactory(requireActivity().application as AttendEaseApp)
     }
+    private val exportViewModel: ExportViewModel by viewModels {
+        ViewModelFactory(requireActivity().application as AttendEaseApp)
+    }
+    private val exportHelper = ExportUiHelper(this)
 
     private var currentUser: UserDto? = null
 
@@ -67,6 +73,21 @@ class SettingsFragment : Fragment() {
 
         binding.btnSettingsCalculator.setOnClickListener {
             findNavController().navigate(R.id.action_settings_to_calculator)
+        }
+
+        exportHelper.bind(
+            lifecycleOwner = viewLifecycleOwner,
+            exportViewModel = exportViewModel,
+            anchorView = { binding.root },
+            onLoadingChanged = { loading ->
+                _binding?.let {
+                    it.progressSettings.visibility = if (loading) View.VISIBLE else View.GONE
+                    it.btnSettingsExport.isEnabled = !loading
+                }
+            }
+        )
+        binding.btnSettingsExport.setOnClickListener {
+            exportHelper.showFormatPicker(exportViewModel)
         }
 
         binding.btnLogout.setOnClickListener {

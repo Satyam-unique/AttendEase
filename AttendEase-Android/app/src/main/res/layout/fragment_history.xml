@@ -29,6 +29,19 @@
             android:textColor="@color/md_on_surface_variant"
             android:textSize="13sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_export_history"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:minHeight="46dp"
+            android:text="Download All Attendance (Excel / PDF)"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_download" />
+
         <!-- Subject Filter & View Mode -->
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

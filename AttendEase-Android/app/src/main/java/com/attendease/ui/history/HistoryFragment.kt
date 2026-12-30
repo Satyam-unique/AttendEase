@@ -15,6 +15,8 @@ import com.attendease.data.models.SubjectDto
 import com.attendease.data.repository.Resource
 import com.attendease.databinding.FragmentHistoryBinding
 import com.attendease.utils.DateUtils
+import com.attendease.utils.ExportUiHelper
+import com.attendease.viewmodel.ExportViewModel
 import com.attendease.viewmodel.HistoryViewModel
 import com.attendease.viewmodel.ViewModelFactory
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -28,6 +30,10 @@ class HistoryFragment : Fragment() {
     private val viewModel: HistoryViewModel by viewModels {
         ViewModelFactory(requireActivity().application as AttendEaseApp)
     }
+    private val exportViewModel: ExportViewModel by viewModels {
+        ViewModelFactory(requireActivity().application as AttendEaseApp)
+    }
+    private val exportHelper = ExportUiHelper(this)
 
     private lateinit var adapter: AttendanceHistoryAdapter
     private var subjects: List<SubjectDto> = emptyList()
@@ -67,6 +73,21 @@ class HistoryFragment : Fragment() {
                 scopeByMonth = checkedId == R.id.btn_scope_month
                 reloadHistory()
             }
+        }
+
+        exportHelper.bind(
+            lifecycleOwner = viewLifecycleOwner,
+            exportViewModel = exportViewModel,
+            anchorView = { binding.root },
+            onLoadingChanged = { loading ->
+                _binding?.let {
+                    it.progressHistory.visibility = if (loading) View.VISIBLE else View.GONE
+                    it.btnExportHistory.isEnabled = !loading
+                }
+            }
+        )
+        binding.btnExportHistory.setOnClickListener {
+            exportHelper.showFormatPicker(exportViewModel)
         }
 
         observeViewModel()
