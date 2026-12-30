@@ -51,11 +51,7 @@ class SplashFragment : Fragment() {
             }
         }
 
-        view.postDelayed({
-            if (isAdded) {
-                viewModel.checkAuthStatus()
-            }
-        }, 650L)
+        viewModel.checkAuthStatus()
     }
 
     override fun onDestroyView() {

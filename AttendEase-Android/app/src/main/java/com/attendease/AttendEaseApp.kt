@@ -11,9 +11,13 @@ import com.attendease.data.repository.SemesterRepository
 import com.attendease.data.repository.SubjectRepository
 import com.attendease.utils.SessionManager
 import com.attendease.utils.ThemeManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 
 class AttendEaseApp : Application() {
 
@@ -35,6 +39,8 @@ class AttendEaseApp : Application() {
     lateinit var scheduleRepository: ScheduleRepository
         private set
 
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private val _sessionExpiredEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val sessionExpiredEvents: SharedFlow<Unit> = _sessionExpiredEvents.asSharedFlow()
 
@@ -43,6 +49,9 @@ class AttendEaseApp : Application() {
         ThemeManager.applySavedTheme(this)
 
         sessionManager = SessionManager(this)
+        applicationScope.launch {
+            sessionManager.preload()
+        }
         apiService = RetrofitClient.createApiService(sessionManager) {
             _sessionExpiredEvents.tryEmit(Unit)
         }
@@ -51,7 +60,7 @@ class AttendEaseApp : Application() {
         semesterRepository = SemesterRepository(apiService)
         subjectRepository = SubjectRepository(apiService)
         attendanceRepository = AttendanceRepository(apiService)
-        dashboardRepository = DashboardRepository(apiService)
+        dashboardRepository = DashboardRepository(apiService, sessionManager)
         scheduleRepository = ScheduleRepository(apiService)
     }
 }

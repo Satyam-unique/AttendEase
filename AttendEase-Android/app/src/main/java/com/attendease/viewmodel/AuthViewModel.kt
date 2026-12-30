@@ -9,7 +9,9 @@ import com.attendease.data.models.RegisterRequest
 import com.attendease.data.models.UserDto
 import com.attendease.data.repository.AuthRepository
 import com.attendease.data.repository.Resource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
@@ -19,27 +21,18 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     private val _authState = MutableLiveData<Resource<AuthData>?>()
     val authState: LiveData<Resource<AuthData>?> = _authState
 
+    /**
+     * Checks local JWT presence on Dispatchers.IO and navigates immediately without
+     * blocking cold start on /api/auth/me. Any 401 from subsequent API calls triggers
+     * global session expiration redirect via AuthInterceptor + MainActivity.
+     */
     fun checkAuthStatus() {
-        if (!authRepository.isLoggedIn()) {
-            _sessionState.value = Resource.Success(false)
-            return
-        }
         _sessionState.value = Resource.Loading
         viewModelScope.launch {
-            when (val res = authRepository.verifySession()) {
-                is Resource.Success -> _sessionState.value = Resource.Success(true)
-                is Resource.Error -> {
-                    if (res.code == 401) {
-                        authRepository.logout()
-                        _sessionState.value = Resource.Success(false)
-                    } else {
-                        // Offline fallback if cached user & token exist
-                        val hasCached = authRepository.getCachedUser() != null && authRepository.isLoggedIn()
-                        _sessionState.value = Resource.Success(hasCached)
-                    }
-                }
-                is Resource.Loading -> Unit
+            val hasToken = withContext(Dispatchers.IO) {
+                authRepository.isLoggedIn()
             }
+            _sessionState.value = Resource.Success(hasToken)
         }
     }
 

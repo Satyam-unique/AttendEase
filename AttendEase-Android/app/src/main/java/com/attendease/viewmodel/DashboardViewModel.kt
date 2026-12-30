@@ -11,7 +11,9 @@ import com.attendease.data.repository.AuthRepository
 import com.attendease.data.repository.DashboardRepository
 import com.attendease.data.repository.Resource
 import com.attendease.utils.DateUtils
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DashboardViewModel(
     private val dashboardRepository: DashboardRepository,
@@ -22,8 +24,22 @@ class DashboardViewModel(
     private val _dashboardState = MutableLiveData<Resource<DashboardData>>()
     val dashboardState: LiveData<Resource<DashboardData>> = _dashboardState
 
+    private val _cachedDashboard = MutableLiveData<DashboardData?>()
+    val cachedDashboard: LiveData<DashboardData?> = _cachedDashboard
+
     private val _markSlotState = MutableLiveData<Resource<String>?>()
     val markSlotState: LiveData<Resource<String>?> = _markSlotState
+
+    fun loadCachedDashboard(todayIso: String = DateUtils.todayIso()) {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) {
+                dashboardRepository.getCachedDashboard(todayIso)
+            }
+            if (cached != null && _dashboardState.value !is Resource.Success) {
+                _cachedDashboard.value = cached
+            }
+        }
+    }
 
     fun loadDashboard(semesterId: String? = null, date: String = DateUtils.todayIso()) {
         _dashboardState.value = Resource.Loading

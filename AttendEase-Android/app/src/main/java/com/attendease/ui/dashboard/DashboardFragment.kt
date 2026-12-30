@@ -105,6 +105,13 @@ class DashboardFragment : Fragment() {
             binding.tvStudentMeta.text = "${user.course} • ${user.studentId}"
         }
 
+        viewModel.cachedDashboard.observe(viewLifecycleOwner) { cached ->
+            if (cached != null && viewModel.dashboardState.value !is Resource.Success) {
+                renderDashboard(cached)
+            }
+        }
+        viewModel.loadCachedDashboard(DateUtils.todayIso())
+
         viewModel.dashboardState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Resource.Loading -> {
